@@ -39,6 +39,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('access_type:1')->prefix('sidebar-menu')->name('sidebar_menu.')->group(function () {
         Route::get('/', [SidebarMenuController::class, 'index'])->name('index');
         Route::get('/refresh-cache', [SidebarMenuController::class, 'refreshCache'])->name('refresh_cache');
+        Route::post('/reorder', [SidebarMenuController::class, 'reorder'])->name('reorder');
+        Route::post('/{id}/toggle-hide', [SidebarMenuController::class, 'toggleHide'])->name('toggle_hide');
         Route::get('/add', [SidebarMenuController::class, 'add'])->name('add');
         Route::post('/create', [SidebarMenuController::class, 'doCreate'])->name('create');
         Route::get('/update/{id}', [SidebarMenuController::class, 'update'])->name('update');

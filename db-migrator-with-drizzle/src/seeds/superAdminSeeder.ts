@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 const SUPER_ADMIN_EMAIL = process.env.SEED_SUPERADMIN_EMAIL ?? 'admin@admin.com';
 const SUPER_ADMIN_PASSWORD = process.env.SEED_SUPERADMIN_PASSWORD ?? 'password';
-const SUPER_ADMIN_NAME = process.env.SEED_SUPERADMIN_NAME ?? 'Super User';
+const SUPER_ADMIN_NAME = process.env.SEED_SUPERADMIN_NAME ?? 'Admin User';
 
 export async function superAdminSeeder(): Promise<void> {
     const hash = await Bun.password.hash(SUPER_ADMIN_PASSWORD, {

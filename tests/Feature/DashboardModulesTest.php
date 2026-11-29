@@ -50,8 +50,6 @@ test('dashboard modul aplikasi only shows starter kit modules', function () {
     $this->actingAs($user)
         ->get(route('admin.dashboard'))
         ->assertSuccessful()
-        ->assertSee('Modul Aplikasi')
-        ->assertSee('Pengguna Aplikasi')
-        ->assertSee('Manajemen Sidebar')
+        ->assertDontSee('Modul Aplikasi')
         ->assertDontSee('Keuangan');
 });

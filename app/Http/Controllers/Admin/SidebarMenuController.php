@@ -7,6 +7,7 @@ use App\Constants\UserConst;
 use App\Http\Controllers\Controller;
 use App\Usecase\Admin\SidebarMenuUsecase;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,6 +32,7 @@ class SidebarMenuController extends Controller
         $data = $this->usecase->getAll([
             'keywords' => $request->get('keywords'),
             'group' => $request->get('group'),
+            'no_pagination' => true,
         ]);
         $data = $data['data']['list'] ?? [];
 
@@ -214,6 +216,33 @@ class SidebarMenuController extends Controller
     public function refreshCache(): RedirectResponse
     {
         $process = $this->usecase->refreshSidebarCache();
+
+        if ($process['success']) {
+            return redirect()
+                ->route('admin.sidebar_menu.index')
+                ->with('success', $process['message'] ?? ResponseConst::SUCCESS_MESSAGE_UPDATED);
+        }
+
+        return redirect()
+            ->back()
+            ->with('error', $process['message'] ?? ResponseConst::DEFAULT_ERROR_MESSAGE);
+    }
+
+    public function reorder(Request $request): JsonResponse
+    {
+        $items = $request->input('items', []);
+        $process = $this->usecase->reorder(items: $items);
+
+        return response()->json($process, $process['code'] ?? ($process['success'] ? ResponseConst::HTTP_SUCCESS : ResponseConst::HTTP_INTERNAL_ERROR));
+    }
+
+    public function toggleHide(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $process = $this->usecase->toggleHide($id);
+
+        if ($request->expectsJson()) {
+            return response()->json($process, $process['code'] ?? ($process['success'] ? ResponseConst::HTTP_SUCCESS : ResponseConst::HTTP_INTERNAL_ERROR));
+        }
 
         if ($process['success']) {
             return redirect()

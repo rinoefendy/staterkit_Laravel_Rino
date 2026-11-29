@@ -100,18 +100,6 @@
                         @enderror
                     </div>
 
-                    {{-- Sort Order --}}
-                    <div>
-                        <label for="sort_order" class="block text-sm font-medium mb-2 dark:text-white">Urutan Tampil</label>
-                        <input type="number" id="sort_order" name="sort_order"
-                            value="{{ old('sort_order', $data->sort_order) }}"
-                            class="py-3 px-4 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 @error('sort_order') border-red-500 @enderror"
-                            min="0">
-                        @error('sort_order')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
                     {{-- Is Active --}}
                     <div>
                         <label for="is_active" class="block text-sm font-medium mb-2 dark:text-white">Status</label>

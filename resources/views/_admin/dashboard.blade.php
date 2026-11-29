@@ -12,256 +12,103 @@
             $today->hour < 18 => 'Selamat Sore',
             default => 'Selamat Malam',
         };
-
-        $accentPalette = ['blue', 'emerald', 'purple', 'orange', 'indigo', 'violet'];
-
-        $accent = [
-            'blue' => [
-                'bg' => 'from-blue-500/10 via-blue-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-blue-500 to-blue-600 text-white',
-                'icon_shadow' => 'shadow-blue-500/25',
-                'arrow_hover' => 'group-hover:text-blue-400',
-                'glow' => 'group-hover:shadow-blue-500/10',
-            ],
-            'emerald' => [
-                'bg' => 'from-emerald-500/10 via-emerald-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white',
-                'icon_shadow' => 'shadow-emerald-500/25',
-                'arrow_hover' => 'group-hover:text-emerald-400',
-                'glow' => 'group-hover:shadow-emerald-500/10',
-            ],
-            'purple' => [
-                'bg' => 'from-purple-500/10 via-purple-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-purple-500 to-purple-600 text-white',
-                'icon_shadow' => 'shadow-purple-500/25',
-                'arrow_hover' => 'group-hover:text-purple-400',
-                'glow' => 'group-hover:shadow-purple-500/10',
-            ],
-            'orange' => [
-                'bg' => 'from-orange-500/10 via-orange-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-orange-500 to-orange-600 text-white',
-                'icon_shadow' => 'shadow-orange-500/25',
-                'arrow_hover' => 'group-hover:text-orange-400',
-                'glow' => 'group-hover:shadow-orange-500/10',
-            ],
-            'indigo' => [
-                'bg' => 'from-indigo-500/10 via-indigo-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-indigo-500 to-indigo-600 text-white',
-                'icon_shadow' => 'shadow-indigo-500/25',
-                'arrow_hover' => 'group-hover:text-indigo-400',
-                'glow' => 'group-hover:shadow-indigo-500/10',
-            ],
-            'violet' => [
-                'bg' => 'from-violet-500/10 via-violet-500/5 to-transparent',
-                'icon' => 'bg-gradient-to-br from-violet-500 to-violet-600 text-white',
-                'icon_shadow' => 'shadow-violet-500/25',
-                'arrow_hover' => 'group-hover:text-violet-400',
-                'glow' => 'group-hover:shadow-violet-500/10',
-            ],
-        ];
     @endphp
 
-    <div class="space-y-8">
+    <section
+        class="relative overflow-hidden rounded-[36px] bg-gradient-to-b from-primary-50/90 via-white to-primary-100/60 dark:from-neutral-900 dark:via-neutral-900 dark:to-primary-950/35 border border-white dark:border-white/10 shadow-xl shadow-primary-500/10 dark:shadow-black/40 px-6 py-12 sm:px-12 sm:py-16 lg:py-20">
 
-        {{-- HERO --}}
-        <section class="relative overflow-hidden rounded-[32px] bg-white dark:bg-neutral-900 border border-white/20 dark:border-white/5 shadow-[0_10px_60px_rgba(0,0,0,0.06)] mb-10">
+        {{-- Soft Primary Aurora Mesh Background --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div
+                class="absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[320px] rounded-full bg-gradient-to-b from-primary-200/45 via-primary-100/30 to-transparent blur-3xl dark:from-primary-500/15 dark:via-primary-600/10">
+            </div>
+            <div
+                class="absolute -bottom-32 -left-20 size-96 rounded-full bg-gradient-to-tr from-primary-200/40 via-primary-100/25 to-transparent blur-3xl dark:from-primary-500/12 dark:via-primary-700/5">
+            </div>
+            <div
+                class="absolute -bottom-28 -right-20 size-96 rounded-full bg-gradient-to-tl from-primary-300/35 via-primary-100/25 to-transparent blur-3xl dark:from-primary-400/12 dark:via-primary-600/10">
+            </div>
+        </div>
 
-            {{-- Background Decoration --}}
-            <div class="absolute inset-0 overflow-hidden">
-                <div class="absolute top-0 right-0 w-[420px] h-[420px] bg-blue-500/10 blur-3xl rounded-full"
-                     style="animation: blob1 8s ease-in-out infinite;"></div>
-                <div class="absolute bottom-0 left-0 w-[320px] h-[320px] bg-indigo-500/10 blur-3xl rounded-full"
-                     style="animation: blob2 10s ease-in-out infinite;"></div>
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-violet-500/5 blur-3xl rounded-full"
-                     style="animation: blob3 14s ease-in-out infinite;"></div>
+        {{-- Centered Editorial Stack --}}
+        <div class="relative max-w-2xl mx-auto flex flex-col items-center text-center gap-8 sm:gap-10">
+
+            {{-- 1. Top Date Pill --}}
+            <div
+                class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/5 backdrop-blur-md border border-primary-100/90 dark:border-white/10 shadow-xs">
+                <span class="relative flex size-2">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs font-medium tracking-wide text-slate-600 dark:text-neutral-300">
+                    {{ $today->translatedFormat('l, d F Y') }}
+                </span>
             </div>
 
-
-
-            <div class="relative px-8 lg:px-10 py-10 lg:py-12">
-
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
-
-                    {{-- LEFT --}}
-                    <div class="max-w-2xl">
-
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-white/5 mb-5">
-                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-
-                            <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                                {{ $today->translatedFormat('l, d F Y') }}
-                            </span>
-                        </div>
-
-                        <h1 class="text-4xl lg:text-5xl font-semibold tracking-tight text-neutral-900 dark:text-white leading-tight">
-                            {{ $greeting }},
-                            <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">
-                                {{ Auth::user()->name }}
-                            </span>
-                        </h1>
-
-                        <p class="mt-4 text-[15px] leading-7 text-neutral-500 dark:text-neutral-400 max-w-xl">
-                            Selamat datang kembali di Aplikasi Smart Project Starter Kit
-                        </p>
-
+            {{-- 2. Focal Soft-Glass Timepiece --}}
+            <div class="relative flex items-center justify-center py-2">
+                {{-- Soft Halo Behind Clock --}}
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <div
+                        class="size-52 sm:size-60 rounded-full bg-gradient-to-tr from-primary-200/45 via-white/80 to-primary-300/35 dark:from-primary-500/15 dark:via-primary-600/5 dark:to-primary-400/10 blur-2xl">
                     </div>
-
-                    {{-- RIGHT --}}
-                    <div class="flex flex-col items-start lg:items-end">
-
-                        <div class="text-[72px] leading-none font-light tracking-[-4px] text-neutral-900 dark:text-white tabular-nums"
-                             id="dashboard-clock">
-                            {{ $today->format('H:i') }}
-                        </div>
-
-
-                    </div>
-
                 </div>
-            </div>
-        </section>
 
-        {{-- MENU --}}
-        <section>
-
-            <div class="flex items-center justify-between mb-5">
-                <div>
-                    <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">
-                        Modul Aplikasi
-                    </h2>
+                <div
+                    class="relative px-10 py-6 sm:px-14 sm:py-8 rounded-[28px] bg-white/65 dark:bg-white/[0.04] backdrop-blur-xl border border-white/90 dark:border-white/10 shadow-lg shadow-primary-500/10 dark:shadow-black/35">
+                    <div id="dashboard-clock"
+                        class="text-6xl sm:text-7xl lg:text-8xl font-extralight tracking-tighter tabular-nums leading-none bg-gradient-to-br from-slate-800 via-primary-800 to-primary-600 dark:from-white dark:via-primary-100 dark:to-primary-300 bg-clip-text text-transparent">
+                        {{ $today->format('H:i') }}
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-                @forelse ($modules as $index => $menu)
-                    @php
-                        $accentKey = $accentPalette[$index % count($accentPalette)];
-                        $c = $accent[$accentKey];
-
-                        try {
-                            $moduleUrl = route($menu->route_name);
-                        } catch (\Exception $e) {
-                            $moduleUrl = '#';
-                        }
-
-                        $moduleDesc = ! empty($menu->children)
-                            ? collect($menu->children)->pluck('label')->join(', ')
-                            : 'Buka modul ' . $menu->label . '.';
-                    @endphp
-
-                    <a navigate
-                       href="{{ $moduleUrl }}"
-                       class="group relative overflow-hidden rounded-[28px] bg-white dark:bg-neutral-900 border border-neutral-200/70 dark:border-white/5 p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg shadow-black/5 {{ $c['glow'] }}">
-
-                        {{-- Gradient Layer --}}
-                        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 bg-gradient-to-br {{ $c['bg'] }}"></div>
-
-                        <div class="relative flex flex-col h-full">
-
-                            {{-- TOP --}}
-                            <div class="flex items-start justify-between">
-
-                                <div class="size-14 rounded-2xl {{ $c['icon'] }} flex items-center justify-center shadow-lg {{ $c['icon_shadow'] }} ring-1 ring-white/20 ring-inset transition-all duration-300 group-hover:shadow-xl group-hover:scale-[1.03] [&_svg]:size-6">
-                                    @if ($menu->icon)
-                                        @include($menu->icon)
-                                    @endif
-                                </div>
-
-                                <div class="translate-x-0 group-hover:translate-x-1 transition duration-300">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="size-5 text-neutral-300 dark:text-neutral-600 transition-colors {{ $c['arrow_hover'] }}"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M9 5l7 7-7 7"
-                                        />
-
-                                    </svg>
-                                </div>
-
-                            </div>
-
-                            {{-- CONTENT --}}
-                            <div class="mt-10">
-
-                                <h3 class="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white">
-                                    Aplikasi {{ $menu->label }}
-                                </h3>
-
-                                <p class="mt-1 text-md text-neutral-400 dark:text-neutral-400">
-                                    {{ $moduleDesc }}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                @empty
-                    <div class="col-span-full rounded-[28px] border border-dashed border-neutral-200 dark:border-neutral-700 p-10 text-center">
-                        <p class="text-sm text-neutral-500 dark:text-neutral-400">
-                            Tidak ada modul tersedia untuk akun Anda.
-                        </p>
-                    </div>
-                @endforelse
-
+            {{-- Delicate Fading Divider --}}
+            <div
+                class="w-32 h-px bg-gradient-to-r from-transparent via-primary-300/75 to-transparent dark:via-primary-400/35">
             </div>
 
-        </section>
+            {{-- 3. Greeting & Welcome Copy --}}
+            <div class="flex flex-col items-center gap-3">
+                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-tight">
+                    <span class="text-slate-500 dark:text-neutral-400 font-light">
+                        {{ $greeting }},
+                    </span>
+                    <span
+                        class="bg-gradient-to-r from-primary-600 via-primary-500 to-primary-400 dark:from-primary-300 dark:via-primary-200 dark:to-primary-400 bg-clip-text text-transparent">
+                        {{ Auth::user()->name }}
+                    </span>
+                </h1>
 
-    </div>
+                <p class="text-sm sm:text-base leading-relaxed text-slate-500/90 dark:text-neutral-400 max-w-lg">
+                    Selamat datang kembali di Aplikasi Smart Project Starter Kit
+                </p>
+            </div>
+        </div>
+    </section>
 
     @push('scripts')
-        <style>
-            @keyframes blob1 {
-                0%   { transform: translateX(0px); }
-                20%  { transform: translateX(60px); }
-                45%  { transform: translateX(-30px); }
-                65%  { transform: translateX(80px); }
-                80%  { transform: translateX(-50px); }
-                100% { transform: translateX(0px); }
-            }
-            @keyframes blob2 {
-                0%   { transform: translateX(0px); }
-                25%  { transform: translateX(-70px); }
-                50%  { transform: translateX(40px); }
-                70%  { transform: translateX(-55px); }
-                90%  { transform: translateX(30px); }
-                100% { transform: translateX(0px); }
-            }
-            @keyframes blob3 {
-                0%   { transform: translate(-50%, -50%) translateX(0px); }
-                30%  { transform: translate(-50%, -50%) translateX(50px); }
-                55%  { transform: translate(-50%, -50%) translateX(-60px); }
-                75%  { transform: translate(-50%, -50%) translateX(35px); }
-                100% { transform: translate(-50%, -50%) translateX(0px); }
-            }
-        </style>
         <script>
             (() => {
-                const clock = document.getElementById('dashboard-clock');
+                if (window.__dashboardClockInterval) {
+                    clearInterval(window.__dashboardClockInterval);
+                }
 
-                if (!clock) return;
+                const updateClock = () => {
+                    const clock = document.getElementById('dashboard-clock');
+                    if (!clock) return;
 
-                setInterval(() => {
                     const now = new Date();
-
                     clock.textContent = now.toLocaleTimeString('id-ID', {
                         hour: '2-digit',
                         minute: '2-digit'
                     });
+                };
 
-                }, 1000);
+                updateClock();
+                window.__dashboardClockInterval = setInterval(updateClock, 1000);
             })();
         </script>
     @endpush
-
 @endsection

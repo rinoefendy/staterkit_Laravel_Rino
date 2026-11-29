@@ -8,8 +8,8 @@
 
 @section('content')
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white overflow-hidden shadow-lg rounded-2xl dark:bg-neutral-800">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-neutral-700 flex items-center">
+        <x-admin.card>
+            <div class="px-3 py-3 border-b border-gray-200 dark:border-neutral-700 flex items-center">
                 <a href="{{ route('admin.users.index') }}"
                     class="py-3 px-3 inline-flex items-center gap-x-2 text-xl rounded-xl border border-gray-200 bg-white text-gray-800 shadow-md hover:bg-gray-50 focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-700 dark:focus:bg-neutral-700 cursor-pointer">
                     <svg class="shrink-0 size-5" xmlns="http://www.w3.org/2000/svg" width="90" height="90"
@@ -26,7 +26,7 @@
                 </div>
             </div>
 
-            <div class="p-6">
+            <div class="p-3">
                 <div class="flex items-center gap-x-6 mb-8">
                     <div
                         class="inline-flex items-center justify-center size-20 rounded-full bg-blue-100 text-blue-500 text-3xl font-bold dark:bg-blue-800/30 dark:text-blue-400">
@@ -73,6 +73,6 @@
                     @endif
                 </div>
             </div>
-        </div>
+        </x-admin.card>
     </div>
 @endsection

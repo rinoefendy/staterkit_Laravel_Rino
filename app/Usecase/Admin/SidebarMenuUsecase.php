@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 
 class SidebarMenuUsecase extends Usecase
 {
+    public const CACHE_HIDDEN_MENU_IDS = 'sidebar_hidden_menu_ids';
+
     /**
      * Create a new class instance.
      */
@@ -48,10 +50,21 @@ class SidebarMenuUsecase extends Usecase
                 ->orderBy('sm.group')
                 ->orderBy('sm.sort_order');
 
+            $hiddenIds = $this->getHiddenMenuIds();
+
             if (! empty($filterData['no_pagination'])) {
-                $data = $query->get();
+                $data = $query->get()->map(function ($item) use ($hiddenIds) {
+                    $item->is_hidden = in_array((int) $item->id, $hiddenIds, true);
+
+                    return $item;
+                });
             } else {
                 $data = $query->paginate(20);
+                $data->getCollection()->transform(function ($item) use ($hiddenIds) {
+                    $item->is_hidden = in_array((int) $item->id, $hiddenIds, true);
+
+                    return $item;
+                });
                 if (! empty($filterData)) {
                     $data->appends($filterData);
                 }
@@ -125,13 +138,18 @@ class SidebarMenuUsecase extends Usecase
 
         DB::beginTransaction();
         try {
+            $parentId = $data['parent_id'] ?: null;
+            $sortOrder = $data->filled('sort_order')
+                ? (int) $data['sort_order']
+                : $this->getNextSortOrder($parentId ? (int) $parentId : null);
+
             DB::table(DatabaseConst::SIDEBAR_MENU())->insert([
-                'parent_id' => $data['parent_id'] ?: null,
+                'parent_id' => $parentId,
                 'label' => $data['label'],
                 'route_name' => $data['route_name'] ?: null,
                 'icon' => $data['icon'] ?: null,
                 'group' => $data['group'],
-                'sort_order' => (int) ($data['sort_order'] ?? 0),
+                'sort_order' => $sortOrder,
                 'is_active' => (int) ($data['is_active'] ?? 1),
                 'created_by' => Auth::user()?->id,
                 'created_at' => now(),
@@ -169,17 +187,22 @@ class SidebarMenuUsecase extends Usecase
 
         DB::beginTransaction();
         try {
-            DB::table(DatabaseConst::SIDEBAR_MENU())->where('id', $id)->update([
+            $payload = [
                 'parent_id' => $data['parent_id'] ?: null,
                 'label' => $data['label'],
                 'route_name' => $data['route_name'] ?: null,
                 'icon' => $data['icon'] ?: null,
                 'group' => $data['group'],
-                'sort_order' => (int) ($data['sort_order'] ?? 0),
                 'is_active' => (int) ($data['is_active'] ?? 1),
                 'updated_by' => Auth::user()?->id,
                 'updated_at' => now(),
-            ]);
+            ];
+
+            if ($data->filled('sort_order')) {
+                $payload['sort_order'] = (int) $data['sort_order'];
+            }
+
+            DB::table(DatabaseConst::SIDEBAR_MENU())->where('id', $id)->update($payload);
 
             DB::commit();
             $this->flushSidebarCache();
@@ -356,11 +379,14 @@ class SidebarMenuUsecase extends Usecase
                     return [];
                 }
 
+                $hiddenIds = $this->getHiddenMenuIds();
+
                 $allMenus = DB::table(DatabaseConst::SIDEBAR_MENU())
                     ->whereNull('deleted_at')
                     ->where('is_active', 1)
                     ->where('group', $group)
                     ->whereIn('id', $accessibleIds)
+                    ->when(! empty($hiddenIds), fn ($query) => $query->whereNotIn('id', $hiddenIds))
                     ->orderBy('sort_order')
                     ->get();
 
@@ -521,6 +547,117 @@ class SidebarMenuUsecase extends Usecase
                     'count' => count($refreshed),
                 ],
                 message: 'Cache menu sidebar berhasil diperbarui.',
+            );
+        } catch (Exception $e) {
+            Log::error(message: $e->getMessage(), context: ['method' => __METHOD__]);
+
+            return Response::buildErrorService($e->getMessage());
+        }
+    }
+
+    /**
+     * Reorder sidebar menu items (update sort_order and optionally parent_id).
+     *
+     * @param  array<int, array{id: int, sort_order: int, parent_id?: int|null}>  $items
+     * @return array{success: bool, message?: string, code?: int}
+     */
+    public function reorder(array $items): array
+    {
+        if (empty($items)) {
+            return Response::buildError(ResponseConst::HTTP_BAD_REQUEST, 'Tidak ada item untuk diurutkan');
+        }
+
+        DB::beginTransaction();
+        try {
+            foreach ($items as $item) {
+                if (empty($item['id'])) {
+                    continue;
+                }
+
+                $updateData = [
+                    'sort_order' => (int) ($item['sort_order'] ?? 0),
+                    'updated_by' => Auth::user()?->id,
+                    'updated_at' => now(),
+                ];
+
+                if (array_key_exists('parent_id', $item)) {
+                    $updateData['parent_id'] = ! empty($item['parent_id']) ? (int) $item['parent_id'] : null;
+                }
+
+                DB::table(DatabaseConst::SIDEBAR_MENU())
+                    ->where('id', $item['id'])
+                    ->update($updateData);
+            }
+
+            DB::commit();
+            $this->flushSidebarCache();
+
+            return Response::buildSuccess(message: 'Urutan menu berhasil diperbarui');
+        } catch (Exception $e) {
+            DB::rollback();
+            Log::error(message: $e->getMessage(), context: ['method' => __METHOD__]);
+
+            return Response::buildErrorService($e->getMessage());
+        }
+    }
+
+    /**
+     * Get the next bottom sort_order value for a parent or root level.
+     */
+    protected function getNextSortOrder(?int $parentId): int
+    {
+        $maxOrder = DB::table(DatabaseConst::SIDEBAR_MENU())
+            ->whereNull('deleted_at')
+            ->when(
+                $parentId !== null,
+                fn ($query) => $query->where('parent_id', $parentId),
+                fn ($query) => $query->whereNull('parent_id')
+            )
+            ->max('sort_order');
+
+        return ((int) $maxOrder) + 10;
+    }
+
+    /**
+     * Get list of hidden sidebar menu IDs from cache.
+     *
+     * @return array<int>
+     */
+    public function getHiddenMenuIds(): array
+    {
+        $ids = Cache::get(self::CACHE_HIDDEN_MENU_IDS, []);
+
+        return array_values(array_unique(array_map('intval', is_array($ids) ? $ids : [])));
+    }
+
+    /**
+     * Toggle hidden status of a sidebar menu item in cache.
+     *
+     * @return array{success: bool, data?: array{id: int, is_hidden: bool}, message?: string, code?: int}
+     */
+    public function toggleHide(int $id): array
+    {
+        try {
+            $hiddenIds = $this->getHiddenMenuIds();
+            $isHidden = in_array($id, $hiddenIds, true);
+
+            if ($isHidden) {
+                $hiddenIds = array_values(array_filter($hiddenIds, fn (int $hiddenId) => $hiddenId !== $id));
+            } else {
+                $hiddenIds[] = $id;
+            }
+
+            Cache::forever(self::CACHE_HIDDEN_MENU_IDS, $hiddenIds);
+            $this->flushSidebarCache();
+
+            $newState = ! $isHidden;
+
+            return Response::buildSuccess(
+                data: [
+                    'id' => $id,
+                    'is_hidden' => $newState,
+                ],
+                message: $newState ? 'Menu berhasil disembunyikan' : 'Menu berhasil ditampilkan kembali',
             );
         } catch (Exception $e) {
             Log::error(message: $e->getMessage(), context: ['method' => __METHOD__]);

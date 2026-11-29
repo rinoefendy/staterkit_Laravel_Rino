@@ -1,18 +1,17 @@
 import db from '../db';
 import { sidebarMenuAccessesTable, sidebarMenuGroupsTable, sidebarMenusTable } from '../db/schema';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 export async function sidebarSeeder(): Promise<void> {
-    // 1. Seed Groups
+    const now = new Date();
+
+    // 1. Seed Groups (insert or update by unique `key`)
     const groups = [
         {
-            id: 1,
             key: 'utama',
             label: 'Utama',
             color: 'blue',
             sort_order: 10,
-            created_at: new Date('2026-06-14 13:05:54'),
-            updated_at: new Date('2026-06-14 13:05:54'),
         },
     ];
 
@@ -20,110 +19,139 @@ export async function sidebarSeeder(): Promise<void> {
         const existing = await db
             .select({ id: sidebarMenuGroupsTable.id })
             .from(sidebarMenuGroupsTable)
-            .where(eq(sidebarMenuGroupsTable.id, group.id))
+            .where(eq(sidebarMenuGroupsTable.key, group.key))
             .limit(1);
 
         if (existing.length > 0) {
             await db
                 .update(sidebarMenuGroupsTable)
-                .set(group)
-                .where(eq(sidebarMenuGroupsTable.id, group.id));
+                .set({
+                    label: group.label,
+                    color: group.color,
+                    sort_order: group.sort_order,
+                    updated_at: now,
+                })
+                .where(eq(sidebarMenuGroupsTable.id, existing[0].id));
             console.log(`[sidebarSeeder] Updated existing group: ${group.key}`);
         } else {
-            await db.insert(sidebarMenuGroupsTable).values(group);
+            await db.insert(sidebarMenuGroupsTable).values({
+                ...group,
+                created_at: now,
+                updated_at: now,
+            });
             console.log(`[sidebarSeeder] Created group: ${group.key}`);
         }
     }
 
-    // 2. Seed Menus
+    // 2. Seed Menus & Accesses (insert or update by `route_name` / `label` + `group`)
     const menus = [
         {
-            id: 1,
-            parent_id: null,
+            parent_id: null as number | null,
             label: 'Dashboard',
             route_name: 'admin.dashboard',
             icon: '_admin._layout.icons.sidebar.dashboard',
             group: 'utama',
-            sort_order: 1,
+            sort_order: 10,
             is_active: 1,
-            created_by: null,
-            updated_by: null,
-            deleted_by: null,
-            created_at: new Date('2026-06-14 13:05:54'),
-            updated_at: new Date('2026-06-14 13:05:54'),
-            deleted_at: null,
+            access_types: [1],
         },
         {
-            id: 2,
-            parent_id: null,
+            parent_id: null as number | null,
             label: 'Pengguna Aplikasi',
             route_name: 'admin.users.index',
             icon: '_admin._layout.icons.sidebar.user',
             group: 'utama',
-            sort_order: 99,
+            sort_order: 40,
             is_active: 1,
-            created_by: null,
-            updated_by: null,
-            deleted_by: null,
-            created_at: new Date('2026-06-14 13:05:54'),
-            updated_at: new Date('2026-06-14 13:05:54'),
-            deleted_at: null,
+            access_types: [1],
+        },
+        {
+            parent_id: null as number | null,
+            label: 'Manajemen Sidebar',
+            route_name: 'admin.sidebar_menu.index',
+            icon: '_admin._layout.icons.sidebar.data_master',
+            group: 'utama',
+            sort_order: 50,
+            is_active: 1,
+            access_types: [1],
         },
     ];
 
-    for (const menu of menus) {
-        const existing = await db
+    for (const { access_types, ...menuData } of menus) {
+        const existingMenu = await db
             .select({ id: sidebarMenusTable.id })
             .from(sidebarMenusTable)
-            .where(eq(sidebarMenusTable.id, menu.id))
+            .where(
+                menuData.route_name
+                    ? and(
+                          eq(sidebarMenusTable.route_name, menuData.route_name),
+                          isNull(sidebarMenusTable.deleted_at),
+                      )
+                    : and(
+                          eq(sidebarMenusTable.label, menuData.label),
+                          eq(sidebarMenusTable.group, menuData.group),
+                          isNull(sidebarMenusTable.deleted_at),
+                      ),
+            )
             .limit(1);
 
-        if (existing.length > 0) {
+        let menuId: number;
+
+        if (existingMenu.length > 0) {
+            menuId = existingMenu[0].id;
             await db
                 .update(sidebarMenusTable)
-                .set(menu)
-                .where(eq(sidebarMenusTable.id, menu.id));
-            console.log(`[sidebarSeeder] Updated existing menu: ${menu.label}`);
+                .set({
+                    ...menuData,
+                    updated_at: now,
+                })
+                .where(eq(sidebarMenusTable.id, menuId));
+            console.log(`[sidebarSeeder] Updated existing menu: ${menuData.label}`);
         } else {
-            await db.insert(sidebarMenusTable).values(menu);
-            console.log(`[sidebarSeeder] Created menu: ${menu.label}`);
+            const [result] = await db.insert(sidebarMenusTable).values({
+                ...menuData,
+                created_by: null,
+                updated_by: null,
+                deleted_by: null,
+                created_at: now,
+                updated_at: now,
+                deleted_at: null,
+            });
+            menuId = Number(result.insertId);
+            console.log(`[sidebarSeeder] Created menu: ${menuData.label}`);
         }
-    }
 
-    // 3. Seed Accesses
-    const accesses = [
-        {
-            id: 3,
-            sidebar_menu_id: 1,
-            access_type: 1,
-            created_by: 2,
-            created_at: new Date('2026-06-29 12:27:40'),
-        },
-        {
-            id: 4,
-            sidebar_menu_id: 2,
-            access_type: 1,
-            created_by: 2,
-            created_at: new Date('2026-06-29 12:27:40'),
-        },
-    ];
+        // 3. Seed Accesses (insert or update by composite unique `sidebar_menu_id` + `access_type`)
+        for (const accessType of access_types) {
+            const existingAccess = await db
+                .select({ id: sidebarMenuAccessesTable.id })
+                .from(sidebarMenuAccessesTable)
+                .where(
+                    and(
+                        eq(sidebarMenuAccessesTable.sidebar_menu_id, menuId),
+                        eq(sidebarMenuAccessesTable.access_type, accessType),
+                    ),
+                )
+                .limit(1);
 
-    for (const access of accesses) {
-        const existing = await db
-            .select({ id: sidebarMenuAccessesTable.id })
-            .from(sidebarMenuAccessesTable)
-            .where(eq(sidebarMenuAccessesTable.id, access.id))
-            .limit(1);
-
-        if (existing.length > 0) {
-            await db
-                .update(sidebarMenuAccessesTable)
-                .set(access)
-                .where(eq(sidebarMenuAccessesTable.id, access.id));
-            console.log(`[sidebarSeeder] Updated existing access type ${access.access_type} for menu ${access.sidebar_menu_id}`);
-        } else {
-            await db.insert(sidebarMenuAccessesTable).values(access);
-            console.log(`[sidebarSeeder] Created access type ${access.access_type} for menu ${access.sidebar_menu_id}`);
+            if (existingAccess.length > 0) {
+                await db
+                    .update(sidebarMenuAccessesTable)
+                    .set({
+                        sidebar_menu_id: menuId,
+                        access_type: accessType,
+                    })
+                    .where(eq(sidebarMenuAccessesTable.id, existingAccess[0].id));
+                console.log(`[sidebarSeeder] Updated existing access type ${accessType} for menu ${menuData.label}`);
+            } else {
+                await db.insert(sidebarMenuAccessesTable).values({
+                    sidebar_menu_id: menuId,
+                    access_type: accessType,
+                    created_by: null,
+                    created_at: now,
+                });
+                console.log(`[sidebarSeeder] Created access type ${accessType} for menu ${menuData.label}`);
+            }
         }
     }
 }
